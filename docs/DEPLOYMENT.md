@@ -17,7 +17,10 @@ One Next.js application (web + API + admin) and one PostgreSQL database. No Redi
 3. Seed once: `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed` (demonstration properties + first super admin). Change the password after first sign-in.
 4. Register webhooks in each gateway dashboard: `https://<domain>/api/webhooks/paystack` and `https://<domain>/api/webhooks/flutterwave`; set the Flutterwave secret hash to `FLUTTERWAVE_SECRET_HASH`.
 5. Cron (built into `vercel.json`, otherwise any scheduler):
-   - every 5 min: `GET /api/cron/tick` — jobs, payment re-verification, alerts, housekeeping
+   - every 5 min: `GET /api/cron/tick` — jobs, payment re-verification, alerts, housekeeping.
+     Vercel's Hobby plan only allows daily crons, so `vercel.json` schedules the daily job only.
+     Trigger the tick from an external scheduler (e.g. cron-job.org) every 5 minutes with the header
+     `Authorization: Bearer <CRON_SECRET>`, or move it back into `vercel.json` on the Pro plan.
    - daily 01:30 UTC: `GET /api/cron/daily` — reconciliation of yesterday's transactions
    Both need `Authorization: Bearer $CRON_SECRET`.
 6. Smoke test: `/api/health` returns `{"ok":true}`; run a test-mode booking on each gateway.
